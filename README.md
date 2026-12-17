@@ -164,7 +164,8 @@ SemanticFileSearch\
 ```
 
 `dist\SemanticFileSearch-<버전>-*.zip`을 찾아 `SHA256SUMS.txt`를 새로 만들고, 같은 태그의 릴리스가 이미 있으면 자산만 교체합니다.
-인증은 Git Credential Manager에 저장된 GitHub 자격 증명(`git credential fill`)을 사용하므로 `git push`가 되는 환경이면 그대로 동작합니다.
+인증은 Git Credential Manager에 저장된 GitHub 자격 증명(`git credential fill`)을 사용하므로 `git push`가 되는 환경이면 대개 그대로 동작합니다
+(릴리스 생성에는 토큰에 `repo` 범위 또는 fine-grained 토큰의 *Contents: write* 권한이 필요합니다).
 ZIP은 git 트리가 아닌 Release 자산으로 올립니다 (GitHub는 저장소 내 100MB 초과 파일을 거부, Release 자산은 2GB까지 허용).
 
 ### 3) 사내 배포 시 모델 오프라인 제공
@@ -203,6 +204,7 @@ Windows 작업 스케줄러에 `sfs-cli.exe --index`를 등록하면 GUI를 띄�
 4. `.\packaging\publish_release.ps1 -Tag v<버전> -DryRun`으로 대상 확인 후 `-DryRun` 없이 실행 → Release 생성 + ZIP·SHA256SUMS.txt 업로드
 5. Release 페이지에서 익명 다운로드 → 체크섬 일치 → 실행 확인
 6. (선택) setup.exe 생성, 코드 서명이 가능하면 exe 서명
+
 ## 데이터 위치
 
 설정(`settings.json`)·색인 DB(`index.sqlite3`)·자동 다운로드 모델(`models\`)이 저장되는 **데이터 폴더**는 아래 우선순위로 결정됩니다
