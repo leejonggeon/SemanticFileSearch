@@ -227,6 +227,8 @@ def main(argv=None) -> int:
     g.add_argument("--index", action="store_true", help="설정된 폴더를 색인(증분)하고 종료")
     g.add_argument("--status", action="store_true", help="색인 상태(파일 수, 마지막 색인 시각, 내용 색인 통계) 출력")
     g.add_argument("--search", metavar="QUERY", help="검색어로 CLI 검색 후 종료")
+    g.add_argument("--explain", action="store_true",
+                   help="--search 와 함께: 의미 결과별 파일명/내용 유사도·어휘 보정·색인 텍스트 출력 (순위 진단용)")
     g.add_argument("--ext", default="", help="확장자 필터 (예: pdf,xlsx)")
     g.add_argument("-k", "--top-k", type=int, default=20)
     g = parser.add_argument_group("모델")
@@ -300,11 +302,17 @@ def main(argv=None) -> int:
             snap = db.load_snapshot()
             exts = [e for e in args.ext.split(",") if e.strip()]
             res = search(snap, embedder, args.search, args.top_k, exts, use_content=settings.content_index)
+            if args.explain:
+                from .textnorm import build_index_text, split_tokens
+                print(f"질의 토큰: {split_tokens(args.search)}   내용 색인 사용: {settings.content_index}")
             for title, hits in (("정확 일치", res.exact), ("키워드 일치", res.keyword), ("의미 유사 후보", res.semantic)):
                 print(f"\n== {title} ({len(hits)}) ==")
                 for h in hits:
                     tag = "[내용]" if h.basis == "content" else "[🔒]" if h.content_status == "encrypted" else "      "
                     print(f"  {h.score:6.3f} {tag} {h.path}")
+                    if args.explain and h.kind == "semantic":
+                        print(f"           파일명 {h.name_sim:.4f}  내용 {h.content_sim:.4f}  어휘보정 {h.lex_adjust:+.3f}"
+                              f"  | 색인 텍스트: {build_index_text(h.path)}")
         db.close()
     return rc
 
