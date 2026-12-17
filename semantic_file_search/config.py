@@ -168,6 +168,8 @@ class Settings:
     content_roots: list[str] = field(default_factory=list)
     content_max_chars: int = 1500
     content_max_file_mb: int = 512
+    # 결과 목록 행 높이 배율 (1.0 = 글꼴 줄 간격 기준 자동 계산값)
+    row_height_scale: float = 1.0
 
     def content_scope(self) -> list[str]:
         if not self.content_index:

@@ -807,8 +807,23 @@ def run() -> None:
     style = ttk.Style(root)
     if "vista" in style.theme_names():
         style.theme_use("vista")
+    apply_row_height(style, Settings.load().row_height_scale)
     App(root)
     root.mainloop()
+
+
+def apply_row_height(style: ttk.Style, scale: float = 1.0) -> int:
+    """Treeview 행 높이를 글꼴 줄 간격에서 계산한다.
+
+    Tk 기본값은 DPI·글꼴과 무관한 20px 고정이라 맑은 고딕 등 한글 글꼴의 아랫부분이 잘린다.
+    줄 간격 × 1.6 (96 DPI, 9pt 기준 15px → 24px, 기본 대비 +20%) 에 사용자 배율을 곱한다.
+    """
+    from tkinter import font as tkfont
+    linespace = tkfont.nametofont("TkDefaultFont").metrics("linespace")
+    height = max(20, int(round(linespace * 1.6 * max(0.5, scale))))
+    style.configure("Treeview", rowheight=height)
+    style.configure("Treeview.Heading", padding=(4, max(2, height // 6)))
+    return height
 
 
 def find_icon() -> Optional[Path]:
