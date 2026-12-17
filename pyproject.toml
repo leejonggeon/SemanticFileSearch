@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semantic-file-search"
+version = "0.2.0"
+description = "嚥≪뮇類??遺용뮞?????뵬?????뵬筌?野껋럥以????? 疫꿸퀣???곗쨮 野꺜??뀀릭????ㅻ즴 ??쎈뻬 Windows ?癒?뵠?袁る뱜"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["onnxruntime>=1.17", "tokenizers>=0.19", "numpy>=1.26", "pypdf>=4.0", "olefile>=0.46"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pyinstaller>=6", "pillow"]
+
+[project.gui-scripts]
+semantic-file-search = "semantic_file_search.app:main"
+
+[project.scripts]
+sfs = "semantic_file_search.app:main"
+
+[tool.setuptools.packages.find]
+include = ["semantic_file_search*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

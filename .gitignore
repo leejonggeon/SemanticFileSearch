@@ -1,0 +1,18 @@
+# virtual environments
+.venv/
+.venv-build/
+venv/
+# build artifacts
+build/
+dist/
+*.spec.bak
+# runtime data (settings, index DB, downloaded models)
+data/
+models/
+portable.txt
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+# icon concept renders (app.ico / app.png / icon_preview.png are tracked)
+packaging/icon_*.ico
