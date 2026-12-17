@@ -3,7 +3,7 @@
 ;       (build.ps1 가 마지막에 정확한 명령을 출력한다. /DAppVersion 생략 시 아래 기본값 사용)
 #define AppName "SemanticFileSearch"
 #ifndef AppVersion
-  #define AppVersion "0.2.1"
+  #define AppVersion "0.3.0"
 #endif
 #define SourceDir "..\dist\SemanticFileSearch"
 

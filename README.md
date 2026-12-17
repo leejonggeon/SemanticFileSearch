@@ -160,8 +160,8 @@ SemanticFileSearch\
 ### 2) GitHub Release 로 게시
 
 ```powershell
-.\packaging\publish_release.ps1 -Tag v0.2.0 -DryRun   # 대상 파일·체크섬·릴리스 노트만 확인
-.\packaging\publish_release.ps1 -Tag v0.2.0           # 릴리스 생성(태그는 main 에 자동 생성) + 자산 업로드
+.\packaging\publish_release.ps1 -Tag v0.3.0 -DryRun   # 대상 파일·체크섬·릴리스 노트만 확인
+.\packaging\publish_release.ps1 -Tag v0.3.0           # 릴리스 생성(태그는 main 에 자동 생성) + 자산 업로드
 ```
 
 `dist\SemanticFileSearch-<버전>-*.zip`을 찾아 `SHA256SUMS.txt`를 새로 만들고, 같은 태그의 릴리스가 이미 있으면 자산만 교체합니다.
@@ -183,7 +183,7 @@ ZIP 배포로 충분하지만 시작 메뉴 등록·앱 목록 표시가 필요�
 
 ```powershell
 .\packaging\build.ps1 -BundleModel
-ISCC.exe /DAppVersion=0.2.0 .\packaging\installer.iss     # → dist\SemanticFileSearch-0.2.0-setup.exe
+ISCC.exe /DAppVersion=0.3.0 .\packaging\installer.iss     # → dist\SemanticFileSearch-0.3.0-setup.exe
 ```
 
 ### 주기적 색인 (선택)
