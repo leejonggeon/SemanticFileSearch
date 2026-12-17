@@ -67,7 +67,7 @@ if ($Portable) { "portable" | Set-Content (Join-Path $Dist "portable.txt") }
 $Version = (& $Py -c "import semantic_file_search as m; print(m.__version__)").Trim()
 if ($Zip) {
     Write-Host "[5/5] ZIP 생성"
-    $suffix = if ($BundleModel) { "-with-model" } else { "" }
+    $suffix = ($(if ($BundleModel) { "-with-model" } else { "" })) + ($(if ($Portable) { "-portable" } else { "" }))
     $ZipPath = Join-Path $Root "dist\SemanticFileSearch-$Version$suffix-win64.zip"
     if (Test-Path $ZipPath) { Remove-Item $ZipPath }
     # 방금 생성된 파일을 백신이 잠시 잠그는 경우가 있어 재시도한다

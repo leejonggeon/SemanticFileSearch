@@ -124,38 +124,69 @@ python -m venv .venv
 ### 1) PyInstaller 폴더 배포 (권장)
 
 ```powershell
-.\packaging\build.ps1 -BundleModel -Zip        # 모델 포함 (ZIP 약 130MB, 압축 해제 약 240MB) → 오프라인 PC에서도 바로 실행
-.\packaging\build.ps1 -Zip                     # 모델 미포함 (ZIP 약 46MB, 압축 해제 약 112MB) → 첫 실행 시 다운로드
+.\packaging\build.ps1 -BundleModel -Zip        # 모델 포함: ZIP 약 130MB, 압축 해제 약 240MB → 오프라인 PC에서도 바로 실행
+.\packaging\build.ps1 -Zip                     # 모델 미포함: ZIP 약 46MB, 압축 해제 약 112MB → 첫 실행 시 다운로드
 .\packaging\build.ps1 -BundleModel -Portable -Zip   # USB 등 포터블: 설정/색인을 실행 폴더\data 에 저장
 ```
 
-결과물 `dist\SemanticFileSearch-<버전>[-with-model]-win64.zip` 을 다른 PC에 풀고 `SemanticFileSearch.exe` 를 실행하면 됩니다.
-Python 설치가 필요 없습니다. (요구 사항: Windows 10/11 x64, Visual C++ 2015‑2022 재배포 패키지 — 대부분의 PC에 이미 설치됨)
-빌드 스크립트는 테스트를 먼저 실행하며(`-SkipTests` 로 생략), 백신이 산출물을 일시적으로 잠그는 경우 ZIP 생성을 최대 3회 재시도합니다.
+| 옵션 | 동작 |
+|---|---|
+| `-BundleModel` | 모델을 `models\`에 포함 (개발 폴더 `models\`가 있으면 복사, 없으면 다운로드). ZIP 이름에 `-with-model` |
+| `-Portable` | `portable.txt` 포함 → 실행 폴더에 데이터 저장. ZIP 이름에 `-portable` |
+| `-Zip` | `dist\SemanticFileSearch-<버전>[-with-model][-portable]-win64.zip` 생성. 백신이 산출물을 잠그면 최대 3회 재시도 |
+| `-SkipTests` | pytest 생략 (기본은 테스트 통과 후 빌드) |
+| `-Python <exe>` | 빌드용 가상환경(`.venv-build`)을 만들 파이썬 지정 (기본 `python`) |
 
-폴더 구성:
+한 번 실행에 ZIP 하나가 생성되므로 모델 포함/미포함 두 가지를 배포하려면 두 번 실행합니다.
+결과물을 다른 PC에 풀고 `SemanticFileSearch.exe`를 실행하면 됩니다. Python 설치가 필요 없고, VC++ 런타임 DLL(`msvcp140.dll`, `vcruntime140.dll` 등)도 `_internal\`에 번들되어 별도 설치가 필요 없습니다. (요구 사항: Windows 10/11 x64)
+
+압축 해제 후 폴더 구성:
 
 ```
 SemanticFileSearch\
 ├─ SemanticFileSearch.exe   GUI
 ├─ sfs-cli.exe              콘솔용 (스크립트/작업 스케줄러에서 --index 등 사용)
-├─ _internal\               런타임
+├─ _internal\               런타임 (app.ico 창 아이콘 포함)
 ├─ README.md                개발자 문서
 ├─ INSTALL.md               최종 사용자 설치 가이드
 ├─ CHANGELOG.md             변경 이력
+├─ LICENSE                  MIT
 ├─ THIRD_PARTY_NOTICES.md   오픈소스·모델 라이선스 고지
 ├─ models\multilingual-e5-small\{model.onnx, tokenizer.json}   (-BundleModel 시)
 └─ portable.txt             (-Portable 시)
 ```
 
-### 2) 설치 프로그램 (선택)
+### 2) GitHub Release 로 게시
 
-[Inno Setup 6](https://jrsoftware.org/isinfo.php) 설치 후 (빌드 스크립트가 마지막 줄에 정확한 명령을 출력합니다):
+```powershell
+.\packaging\publish_release.ps1 -Tag v0.2.0 -DryRun   # 대상 파일·체크섬·릴리스 노트만 확인
+.\packaging\publish_release.ps1 -Tag v0.2.0           # 릴리스 생성(태그는 main 에 자동 생성) + 자산 업로드
+```
+
+`dist\SemanticFileSearch-<버전>-*.zip`을 찾아 `SHA256SUMS.txt`를 새로 만들고, 같은 태그의 릴리스가 이미 있으면 자산만 교체합니다.
+인증은 Git Credential Manager에 저장된 GitHub 자격 증명(`git credential fill`)을 사용하므로 `git push`가 되는 환경이면 그대로 동작합니다.
+ZIP은 git 트리가 아닌 Release 자산으로 올립니다 (GitHub는 저장소 내 100MB 초과 파일을 거부, Release 자산은 2GB까지 허용).
+
+### 3) 사내 배포 시 모델 오프라인 제공
+
+인터넷이 차단된 PC에는 `-BundleModel`로 빌드하거나, 모델 2개 파일을 아래 경로 중 하나에 복사하세요.
+
+* `<실행 폴더>\models\multilingual-e5-small\`
+* `<데이터 폴더>\models\multilingual-e5-small\` — 기본 `%LOCALAPPDATA%\SemanticFileSearch\`, 데이터 폴더를 변경했다면 그 폴더 (`sfs-cli.exe --status` 첫 줄 참고)
+
+### 4) 설치 프로그램 (선택)
+
+ZIP 배포로 충분하지만 시작 메뉴 등록·앱 목록 표시가 필요하면 [Inno Setup 6](https://jrsoftware.org/isinfo.php)로 setup.exe를 만들 수 있습니다
+(빌드 스크립트가 마지막 줄에 정확한 명령을 출력합니다):
 
 ```powershell
 .\packaging\build.ps1 -BundleModel
 ISCC.exe /DAppVersion=0.2.0 .\packaging\installer.iss     # → dist\SemanticFileSearch-0.2.0-setup.exe
 ```
+
+### 주기적 색인 (선택)
+
+Windows 작업 스케줄러에 `sfs-cli.exe --index`를 등록하면 GUI를 띄우지 않아도 색인이 최신으로 유지됩니다.
 
 ### 아이콘
 
@@ -166,23 +197,12 @@ ISCC.exe /DAppVersion=0.2.0 .\packaging\installer.iss     # → dist\SemanticFil
 
 ### 릴리스 체크리스트
 
-1. `semantic_file_search\__init__.py` 와 `pyproject.toml` 의 버전을 올리고 `CHANGELOG.md` 에 항목 추가
-2. `.\packaging\build.ps1 -BundleModel -Zip` (테스트 포함) → ZIP 2종(모델 포함/미포함) 생성
-3. 깨끗한 PC 또는 임시 폴더에 ZIP 을 풀어 `sfs-cli.exe --version`, `--add-root`, `--index`, `--search` 확인
-4. `.\packaging\publish_release.ps1 -Tag v<버전>` → GitHub Release 생성 + ZIP 2종·SHA256SUMS.txt 업로드 (저장된 git 자격 증명 사용)
-5. (선택) Inno Setup 으로 setup.exe 생성, 코드 서명이 가능하면 exe 서명
-
-### 3) 사내 배포 시 모델 오프라인 제공
-
-인터넷이 차단된 PC에는 `-BundleModel` 로 빌드하거나, 모델 2개 파일을 아래 경로 중 하나에 복사하세요.
-
-* `<실행 폴더>\models\multilingual-e5-small\`
-* `%LOCALAPPDATA%\SemanticFileSearch\models\multilingual-e5-small\`
-
-### 주기적 색인 (선택)
-
-Windows 작업 스케줄러에 `sfs-cli.exe --index` 를 등록하면 GUI 를 띄우지 않아도 색인이 최신으로 유지됩니다.
-
+1. `semantic_file_search\__init__.py`와 `pyproject.toml`의 버전을 올리고 `CHANGELOG.md`에 항목 추가, 커밋·push
+2. `.\packaging\build.ps1 -Zip` (테스트 포함) → 모델 미포함 ZIP, 이어서 `.\packaging\build.ps1 -BundleModel -Zip -SkipTests` → 모델 포함 ZIP
+3. 임시 폴더에 ZIP을 풀어 `sfs-cli.exe --version`, `--add-root`, `--index`, `--search` 확인 (가능하면 깨끗한 PC에서 GUI 실행까지)
+4. `.\packaging\publish_release.ps1 -Tag v<버전> -DryRun`으로 대상 확인 후 `-DryRun` 없이 실행 → Release 생성 + ZIP·SHA256SUMS.txt 업로드
+5. Release 페이지에서 익명 다운로드 → 체크섬 일치 → 실행 확인
+6. (선택) setup.exe 생성, 코드 서명이 가능하면 exe 서명
 ## 데이터 위치
 
 설정(`settings.json`)·색인 DB(`index.sqlite3`)·자동 다운로드 모델(`models\`)이 저장되는 **데이터 폴더**는 아래 우선순위로 결정됩니다
