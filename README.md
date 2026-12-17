@@ -4,6 +4,18 @@
 Copilot 등 외부 AI 서비스 없이 PC 안에서만 동작합니다. 기본은 파일명/폴더명 메타데이터만 색인하며,
 **파일 내용 색인은 옵트인**으로 켤 수 있습니다(아래 "파일 내용 색인" 절).
 
+## 다운로드 (빌드 불필요)
+
+[**Releases 페이지**](https://github.com/leejonggeon/SemanticFileSearch/releases/latest)에서 ZIP을 내려받아 압축을 풀고 `SemanticFileSearch.exe`를 실행하세요. Windows 10/11 x64, Python 설치 불필요.
+
+| 파일 | 설명 |
+|---|---|
+| `SemanticFileSearch-<버전>-with-model-win64.zip` | **권장.** 의미 검색 모델 포함(약 130MB) — 인터넷 없이 바로 동작 |
+| `SemanticFileSearch-<버전>-win64.zip` | 모델 미포함(약 46MB) — 첫 실행 시 약 135MB 자동 다운로드 |
+| `SHA256SUMS.txt` | 체크섬 |
+
+설치 절차, SmartScreen 경고 대처, 오프라인 PC, 문제 해결은 [INSTALL.md](./INSTALL.md)를 참고하세요.
+
 검색 결과는 세 그룹으로 표시됩니다.
 
 | 탭 | 기준 |
@@ -157,7 +169,8 @@ ISCC.exe /DAppVersion=0.2.0 .\packaging\installer.iss     # → dist\SemanticFil
 1. `semantic_file_search\__init__.py` 와 `pyproject.toml` 의 버전을 올리고 `CHANGELOG.md` 에 항목 추가
 2. `.\packaging\build.ps1 -BundleModel -Zip` (테스트 포함) → ZIP 2종(모델 포함/미포함) 생성
 3. 깨끗한 PC 또는 임시 폴더에 ZIP 을 풀어 `sfs-cli.exe --version`, `--add-root`, `--index`, `--search` 확인
-4. (선택) Inno Setup 으로 setup.exe 생성, 코드 서명이 가능하면 두 exe 와 setup.exe 서명
+4. `.\packaging\publish_release.ps1 -Tag v<버전>` → GitHub Release 생성 + ZIP 2종·SHA256SUMS.txt 업로드 (저장된 git 자격 증명 사용)
+5. (선택) Inno Setup 으로 setup.exe 생성, 코드 서명이 가능하면 exe 서명
 
 ### 3) 사내 배포 시 모델 오프라인 제공
 
